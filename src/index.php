@@ -58,7 +58,7 @@ echo <<<HTML
                 <p>Diese Serverumgebung basiert auf Apache und stellt Ihnen unter anderem PHP, MariaDB und phpMyAdmin zur Verfügung. Die folgenden Ordner helfen Ihnen beim Arbeiten mit den bereitgestellten Inhalten:</p>
                 <ul>
                     <li>Ihre Praktikumsaufgaben bearbeiten Sie im Ordner <b>Praktikum</b>.</li>
-                    <li>Nutzen Sie den Ordner <b>Playground</b>, um Dinge auszuprobieren und mit Vorlesungsdemos zu experimentieren.</li>
+                    <li>Nutzen Sie den Ordner <b>Spielwiese</b>, um Dinge auszuprobieren und mit Vorlesungsdemos zu experimentieren.</li>
                     <li>Im Ordner <b>Klausuren</b> finden Sie frühere Prüfungsaufgaben.</li>
                     <li>Viele hilfreiche Beispiele finden Sie im Ordner <b>Demos</b>.</li>
                 </ul>
