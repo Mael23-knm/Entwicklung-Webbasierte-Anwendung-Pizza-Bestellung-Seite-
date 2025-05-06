@@ -41,17 +41,20 @@
             <section id="Warenkorb">
                 <h2>Warenkorb</h2>
                 <form action="https://echo.fbi.h-da.de/" method="post" accept-charset="UTF-8">
-                    <ul>
-                        <li>Margherita</li>
-                        <li>Salami</li>
-                        <li>Prosciutto Crudo</li>
-                        <li>Vegetariana</li>
-                    </ul>
+                    <select name="selectedPizzas[]" size="5" multiple>
+                        <option value="Margherita">                   Margherita</option>
+                        <option value="Salami">                       Salami</option>
+                        <option value="Prosciutto Crudo">   Prosciutto Crudo</option>
+                        <option value="Salami">                  Salami</option>
+                    </select>
+                    <p>45,5€</p>
 
+                    <input type="hidden" name="totalPrice" value="45.5€">
                     <input type="text" name="Adresse" value="" placeholder="Ihre Adresse" size="30"
-                    maxlength="80">
+                    maxlength="80" required>
                     <input type="submit" value="Bestellen">
                     <input type="reset" value="Alle Löschen">
+                    <input type="reset" value="Auswahl Löschen">
                 </form>
             </section>
         </main>
