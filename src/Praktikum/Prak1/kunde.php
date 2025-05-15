@@ -1,72 +1,78 @@
-<?php
-// Ausgabe vorbereiten
-$ausgabe = "";
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $ausgabe .= "<h2>Ihre Bestellung:</h2>";
-
-    if (!empty($_POST['pizza'])) {
-        $ausgabe .= "<ul>";
-        foreach ($_POST['pizza'] as $pizza) {
-            $ausgabe .= "<li>" . htmlspecialchars($pizza) . "</li>";
-        }
-        $ausgabe .= "</ul>";
-    } else {
-        $ausgabe .= "<p>Keine Pizza ausgewählt.</p>";
-    }
-
-    if (!empty($_POST['adresse'])) {
-        $ausgabe .= "<h3>Lieferadresse: " . htmlspecialchars($_POST['adresse']) . "</h3>";
-    } else {
-        $ausgabe .= "<p>Keine Adresse angegeben.</p>";
-    }
-}
-
-echo <<<HTML
 <!DOCTYPE html>
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <title>Kundenseite - Pizza Bestellung</title>
+    <title>Kunden Übersicht</title>
 </head>
 <body>
-    <header>
-        <h1>Pizzaservice – Kundenseite</h1>
+    <header class="container">
+        <h1>Meine Bestellung</h1>
     </header>
-
     <main>
-        <section>
-            <h2>Wählen Sie Ihre Pizza</h2>
-            <form method="post" action="https://echo.fbi.h-da.de/" accept-charset="utf-8">
-                <label for="pizza">Pizzasorten:</label><br>
-                <select name="pizza[]" id="pizza" multiple size="5">
-                    <option value="Margherita">Margherita – 4,00 €</option>
-                    <option value="Salami">Salami – 4,50 €</option>
-                    <option value="Hawaii">Hawaii – 5,50 €</option>
-                    <option value="Funghi">Funghi – 5,00 €</option>
-                    <option value="Tonno">Tonno – 5,50 €</option>
-                </select>
+        <section class="container">
+            <form action="https://echo.fbi.h-da.de/" method="post">
+                <?php
+                // Beispiel-Daten für die Bestellung des aktuellen Kunden
+                $kundenBestellung = [
+                    "Kundennummer" => "12345",
+                    "Adresse" => "Musterstraße 10, 64289 Darmstadt",
+                    "Pizzen" => [
+                        ["Name" => "Margherita", "Status" => "im Ofen"],
+                        ["Name" => "Salami", "Status" => "bestellt"],
+                        ["Name" => "Vegetariana", "Status" => "fertig"]
+                    ],
+                    "Gesamtpreis" => "33,50 €"
+                ];
 
-                <br><br>
-
-                <label for="adresse">Lieferadresse:</label><br>
-                <input type="text" name="adresse" id="adresse" placeholder="Ihre Adresse eingeben" required>
-
-                <br><br>
-
-                <button type="reset">Zurücksetzen</button>
-                <button type="submit">Bestellen</button>
+                // Kundendaten anzeigen
+                echo "<h2>Kundennummer: {$kundenBestellung['Kundennummer']}</h2>";
+                echo "<p><strong>Lieferadresse:</strong> {$kundenBestellung['Adresse']}</p>";
+                
+                // Bestellte Pizzen mit Status anzeigen
+                echo "<h3>Meine Pizzen:</h3>";
+                echo "<ul>";
+                foreach ($kundenBestellung['Pizzen'] as $pizza) {
+                    echo "<li>{$pizza['Name']} - Status: ";
+                    
+                    // Status mit entsprechender Formatierung anzeigen
+                    switch ($pizza['Status']) {
+                        case 'bestellt':
+                            echo "<span style='color: orange;'>{$pizza['Status']}</span>";
+                            break;
+                        case 'im Ofen':
+                            echo "<span style='color: red;'>{$pizza['Status']}</span>";
+                            break;
+                        case 'fertig':
+                            echo "<span style='color: green;'>{$pizza['Status']}</span>";
+                            break;
+                        case 'unterwegs':
+                            echo "<span style='color: blue;'>{$pizza['Status']}</span>";
+                            break;
+                        default:
+                            echo $pizza['Status'];
+                    }
+                    
+                    echo "</li>";
+                }
+                echo "</ul>";
+                
+                // Gesamtpreis anzeigen
+                echo "<p><strong>Gesamtpreis:</strong> {$kundenBestellung['Gesamtpreis']}</p>";
+                
+                // Versteckte Felder für Formularübertragung
+                echo "<input type='hidden' name='kundennummer' value='{$kundenBestellung['Kundennummer']}'>";
+                echo "<input type='hidden' name='adresse' value='{$kundenBestellung['Adresse']}'>";
+                echo "<input type='hidden' name='gesamtpreis' value='{$kundenBestellung['Gesamtpreis']}'>";
+                
+                foreach ($kundenBestellung['Pizzen'] as $index => $pizza) {
+                    echo "<input type='hidden' name='pizzen[$index][name]' value='{$pizza['Name']}'>";
+                    echo "<input type='hidden' name='pizzen[$index][status]' value='{$pizza['Status']}'>";
+                }
+                ?>
+                
+                <input type="submit" value="Status aktualisieren">
             </form>
         </section>
-
-        <section>
-            $ausgabe
-        </section>
     </main>
-
-    <footer>
-        <p>Diese Seite wurde von Mael entwickelt.</p>
-    </footer>
 </body>
 </html>
-HTML;
-?>
