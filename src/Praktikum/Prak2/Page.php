@@ -73,7 +73,7 @@ abstract class Page
      */
     public function __destruct()
     {
-        // to do: close database
+        $this->_database->close();
     }
 
     /**
@@ -92,8 +92,22 @@ abstract class Page
         $title = htmlspecialchars($title);
         header("Content-type: text/html; charset=UTF-8");
 
+        echo <<<EOT
+        <!DOCTYPE html>
+<html lang="de">  
+<head>
+    <meta charset="UTF-8">
+    <title>$title</title>
+    <!-- für später: CSS include -->
+    <!-- <link rel="stylesheet" href="style.css"/> -->
+    <!-- für später: JavaScript include -->
+    <!-- <script src="script.js"></script> -->
+</head>
+<body>
+
+EOT;
+
         // to do: handle all parameters
-        // to do: output common beginning of HTML code
     }
 
     /**
@@ -102,7 +116,11 @@ abstract class Page
      */
     protected function generatePageFooter():void
     {
-        // to do: output common end of HTML code
+        echo <<<EOT
+        </body>
+</html>
+
+EOT;
     }
 
     /**
