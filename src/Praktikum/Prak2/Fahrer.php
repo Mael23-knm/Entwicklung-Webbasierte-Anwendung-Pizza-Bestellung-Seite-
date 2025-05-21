@@ -1,37 +1,14 @@
 <?php declare(strict_types=1);
-// UTF-8 marker äöüÄÖÜß€
-/**
- * Class PageTemplate for the exercises of the EWA lecture
- * Demonstrates use of PHP including class and OO.
- * Implements Zend coding standards.
- * Generate documentation with Doxygen or phpdoc
- *
- * PHP Version 7.4
- *
- * @file     PageTemplate.php
- * @package  Page Templates
- * @author   Bernhard Kreling, <bernhard.kreling@h-da.de>
- * @author   Ralf Hahn, <ralf.hahn@h-da.de>
- * @version  3.1
- */
+//UTF-8 marker äöüÄÖÜß€
 
-// to do: change name 'PageTemplate' throughout this file
-require_once './Page.php';
+// Einbinden der übergeordneten Seitenklasse
+require_once './page.php';
 
-/**
- * This is a template for top level classes, which represent
- * a complete web page and which are called directly by the user.
- * Usually there will only be a single instance of such a class.
- * The name of the template is supposed
- * to be replaced by the name of the specific HTML page e.g. baker.
- * The order of methods might correspond to the order of thinking
- * during implementation.
- * @author   Bernhard Kreling, <bernhard.kreling@h-da.de>
- * @author   Ralf Hahn, <ralf.hahn@h-da.de>
- */
-class PageTemplate extends Page
+// Klasse für die Fahreransicht, erbt von der Basisklasse Page
+class Fahrer extends Page
 {
-    // to do: declare reference variables for members 
+
+     // to do: declare reference variables for members 
     // representing substructures/blocks
 
     /**
@@ -40,21 +17,20 @@ class PageTemplate extends Page
      * So, the database connection is established.
      * @throws Exception
      */
-    protected function __construct()
-    {
-        parent::__construct();
-        // to do: instantiate members representing substructures/blocks
-    }
 
-    /**
-     * Cleans up whatever is needed.
-     * Calls the destructor of the parent i.e. page class.
-     * So, the database connection is closed.
-     */
-    public function __destruct()
-    {
-        parent::__destruct();
-    }
+protected function __construct()
+{
+    // Konstruktor der Elternklasse aufrufen
+    parent::__construct();
+    // to do: instantiate members representing substructures/blocks
+}
+
+public function __destruct()
+{
+    // Destruktor der Elternklasse aufrufen
+    parent::__destruct();
+}
+
 
     /**
      * Fetch all data that is necessary for later output.
@@ -62,11 +38,48 @@ class PageTemplate extends Page
 	 * @return array An array containing the requested data. 
 	 * This may be a normal array, an empty array or an associative array.
      */
-    protected function getViewData():array
-    {
-        // to do: fetch data for this view from the database
-		// to do: return array containing data
-    }
+
+protected function getViewData(){
+
+    // SQL-Abfrage um alle relevanten Bestellungsdaten zu holen
+    // Gruppiert nach Bestellungs-ID mit Summen und Verknüpfungen
+    $SQLabfrage = "SELECT o.ordering_id, o.address, 
+                  MAX(oa.status) as status,  
+                  GROUP_CONCAT(a.name SEPARATOR ', ') as pizzas,
+                  SUM(a.price) as total_price
+                  FROM ordering o
+                  JOIN ordered_article oa ON o.ordering_id = oa.ordering_id
+                  JOIN article a ON oa.article_id = a.article_id
+                  WHERE oa.status IN ('fertig', 'unterwegs', 'geliefert')
+                  GROUP BY o.ordering_id";
+
+// Ausführen der Datenbankabfrage
+$RECORDSET = $this->_database->query($SQLabfrage);
+
+// Fehlerbehandlung falls keine Bestellungen vorhanden
+if(empty($RECORDSET)){
+    throw new Exception("Keine Bestellungen vorhanden" . $this->_database->error);
+}
+
+// Array für die Bestellungsdaten erstellen
+$bestellungen = array();
+        // Durchlaufen der Datensätze und Formatierung der Daten
+        while ($Record = $RECORDSET->fetch_assoc()) {
+            $total_price = (float)$Record['total_price'];
+
+            $bestellungen[] = [
+                'ordering_id' => $Record['ordering_id'],
+                'kunde' => $Record['address'],
+                'pizzen' => $Record['pizzas'],
+                'preis' => number_format($total_price, 2, ',', '') . ' €',
+                'status' => $Record['status']
+            ];
+        }
+        // Speicher freigeben
+        $RECORDSET->free();
+        
+        return $bestellungen;
+}
 
     /**
      * First the required data is fetched and then the HTML is
@@ -76,24 +89,88 @@ class PageTemplate extends Page
      * Finally, the footer is added.
 	 * @return void
      */
-    protected function generateView():void
+
+    protected function generateView(): void
     {
-        $data = $this->getViewData(); //NOSONAR ignore unused $data
-        $this->generatePageHeader('to do: change headline'); //to do: set optional parameters
-        // to do: output view of this page
+        // Bestelldaten abrufen und Seitenkopf generieren
+        $bestellungen = $this->getViewData();
+        $this->generatePageHeader('Fahrer Übersicht');
+        
+        // HTML-Grundstruktur für die Fahreransicht
+        echo <<<EOT
+        <header class="container">
+        <section class="container">
+            <h2>Fahrer Übersicht</h2>
+            <form action="Fahrer.php" method="post">
+                <table>
+EOT;
+
+        // Mögliche Status-Optionen definieren
+        $statusOptionen = ['fertig', 'unterwegs', 'geliefert'];
+        
+        // Für jede Bestellung eine Tabellenzeile erstellen
+        foreach ($bestellungen as $index => $bestellung) {
+            // XSS-Schutz durch Escaping der Ausgabewerte
+            $safeKunde = htmlspecialchars($bestellung['kunde']);
+            $safePizzen = htmlspecialchars($bestellung['pizzen']);
+            $safePreis = htmlspecialchars($bestellung['preis']);
+            $currentStatus = htmlspecialchars($bestellung['status']);
+            
+            // Kundeninformationen und Bestelldetails anzeigen
+            echo "<tr>";
+            echo "<td colspan='2'><b>{$safeKunde}</b><br>{$safePizzen}</td>";
+            echo "<td><b>{$safePreis}</b></td>";
+            echo "</tr>";
+
+            // Versteckte Felder für Bestellungs-ID und Kundeninformationen
+            echo "<tr>";
+            echo "<td>";
+            echo "<input type='hidden' name='ordering_id[$index]' value='{$bestellung['ordering_id']}'>";
+            echo "<input type='hidden' name='kunde[$index]' value='{$safeKunde}'>";
+            echo "</td>";
+
+            // Radio-Buttons für die Status-Auswahl
+            echo "<td colspan='2'>";
+            foreach ($statusOptionen as $status) {
+                $safeStatus = htmlspecialchars($status);
+                $checked = ($status === $currentStatus) ? 'checked' : '';
+                echo "<input type='radio' name='status[{$bestellung['ordering_id']}]' value='{$safeStatus}' id='status_{$index}_{$safeStatus}' {$checked}>";
+                echo "<label for='status_{$index}_{$safeStatus}'>$safeStatus</label> ";
+            }
+            echo "</td>";
+            echo "</tr>";
+        }
+
+        // Formular abschließen
+        echo <<<EOT
+                </table>
+                <input type="submit" value="Status aktualisieren">
+            </form>
+        </section>
+        </header>
+EOT;
+
         $this->generatePageFooter();
     }
 
-    /**
-     * Processes the data that comes via GET or POST.
-     * If this page is supposed to do something with submitted
-     * data do it here.
-	 * @return void
-     */
-    protected function processReceivedData():void
+    protected function processReceivedData(): void
     {
+        // Elternklassen-Methode aufrufen
         parent::processReceivedData();
-        // to do: call processReceivedData() for all members
+        
+        // Überprüfen ob POST-Daten mit Status vorhanden sind
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['status'])) {
+            foreach ($_POST['status'] as $ordering_id => $new_status) {
+                // SQL-Injection verhindern durch Escaping
+                $ordering_id = $this->_database->real_escape_string($ordering_id);
+                $new_status = $this->_database->real_escape_string($new_status);
+                
+                // Status in der Datenbank aktualisieren
+                $updateQuery = "UPDATE ordering SET status = '$new_status' 
+                               WHERE ordering_id = $ordering_id";
+                $this->_database->query($updateQuery);
+            }
+        }
     }
 
     /**
@@ -107,23 +184,23 @@ class PageTemplate extends Page
      * call it without first creating an instance of the class.
 	 * @return void
      */
-    public static function main():void
+
+    // Hauptmethode zum Starten der Anwendung
+    public static function main(): void
     {
         try {
-            $page = new PageTemplate();
+            $page = new Fahrer();
             $page->processReceivedData();
             $page->generateView();
         } catch (Exception $e) {
-            //header("Content-type: text/plain; charset=UTF-8");
             header("Content-type: text/html; charset=UTF-8");
             echo $e->getMessage();
         }
     }
 }
 
-// This call is starting the creation of the page. 
-// That is input is processed and output is created.
-PageTemplate::main();
+// Seite initialisieren und ausführen
+Fahrer::main();
 
 // Zend standard does not like closing php-tag!
 // PHP doesn't require the closing tag (it is assumed when the file ends). 
