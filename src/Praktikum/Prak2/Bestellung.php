@@ -1,35 +1,9 @@
 <?php declare(strict_types=1);
 // UTF-8 marker äöüÄÖÜß€
-/**
- * Class PageTemplate for the exercises of the EWA lecture
- * Demonstrates use of PHP including class and OO.
- * Implements Zend coding standards.
- * Generate documentation with Doxygen or phpdoc
- *
- * PHP Version 7.4
- *
- * @file     PageTemplate.php
- * @package  Page Templates
- * @author   Bernhard Kreling, <bernhard.kreling@h-da.de>
- * @author   Ralf Hahn, <ralf.hahn@h-da.de>
- * @version  3.1
- */
 
-// to do: change name 'PageTemplate' throughout this file
 require_once './Page.php';
 
-/**
- * This is a template for top level classes, which represent
- * a complete web page and which are called directly by the user.
- * Usually there will only be a single instance of such a class.
- * The name of the template is supposed
- * to be replaced by the name of the specific HTML page e.g. baker.
- * The order of methods might correspond to the order of thinking
- * during implementation.
- * @author   Bernhard Kreling, <bernhard.kreling@h-da.de>
- * @author   Ralf Hahn, <ralf.hahn@h-da.de>
- */
-class PageTemplate extends Page
+class Bestellung extends Page
 {
     // to do: declare reference variables for members 
     // representing substructures/blocks
@@ -43,14 +17,8 @@ class PageTemplate extends Page
     protected function __construct()
     {
         parent::__construct();
-        // to do: instantiate members representing substructures/blocks
     }
 
-    /**
-     * Cleans up whatever is needed.
-     * Calls the destructor of the parent i.e. page class.
-     * So, the database connection is closed.
-     */
     public function __destruct()
     {
         parent::__destruct();
@@ -110,7 +78,7 @@ class PageTemplate extends Page
     public static function main():void
     {
         try {
-            $page = new PageTemplate();
+            $page = new Bestellung();
             $page->processReceivedData();
             $page->generateView();
         } catch (Exception $e) {
@@ -123,7 +91,7 @@ class PageTemplate extends Page
 
 // This call is starting the creation of the page. 
 // That is input is processed and output is created.
-PageTemplate::main();
+Bestellung::main();
 
 // Zend standard does not like closing php-tag!
 // PHP doesn't require the closing tag (it is assumed when the file ends). 
