@@ -33,9 +33,6 @@ class Baecker extends Page
      */
     protected function getViewData():array
     {
-        // to do: fetch data for this view from the database
-		// to do: return array containing data
-
         $SQLabfrage = "SELECT oa.ordered_article_id, oa.ordering_id, oa.article_id, oa.status, a.name 
                        FROM ordered_article oa
                        JOIN article a ON oa.article_id = a.article_id";
