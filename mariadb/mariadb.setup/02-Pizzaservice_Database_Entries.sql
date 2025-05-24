@@ -36,7 +36,10 @@ SET time_zone = "+00:00";
 INSERT INTO `article` (`article_id`, `name`, `picture`, `price`) VALUES
 (1, 'Salami', 'pizza.gif', 8.57),
 (2, 'Vegetaria', 'pizza.gif', 12.5),
-(3, 'Spinat-Hühnchen', 'pizza.gif', 11.99);
+(3, 'Spinat-Hühnchen', 'pizza.gif', 11.99),
+(4, 'Margherita', 'pizza.gif', 10),
+(5, 'Prosciutto Crudo', 'pizza.gif', 12.5),
+(6, 'Vegetariana', 'pizza.gif', 11.5);
 
 -- --------------------------------------------------------
 
