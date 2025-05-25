@@ -155,8 +155,8 @@ EOT;
 
     protected function processReceivedData(): void
     {
-        // Elternklassen-Methode aufrufen
-        parent::processReceivedData();
+        // Elternklassen-Methode aufrufen,aber es gibt keine, deswegen habe ich es 
+        //parent::processReceivedData();
         
         // Überprüfen ob POST-Daten mit Status vorhanden sind
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['status'])) {
