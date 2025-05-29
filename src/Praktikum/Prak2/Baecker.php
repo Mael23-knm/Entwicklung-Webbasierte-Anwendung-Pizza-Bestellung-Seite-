@@ -140,30 +140,34 @@ EOT;
                 
                 if (strpos($key, 'pizza_') === 0) {      // Prüft ob der Parameter mit 'pizza_' beginnt
                
-                    $parts = explode('_', $key);         // Teilt den Parameter-Namen an den Unterstrichen auf                   
-                    $name = $parts[1];                   // Extrahiert den Pizza-Namen aus dem Array                    
-                    $orderingId = $parts[2];             // Extrahiert die Bestellungs-ID aus dem Array                
-                    $orderedArticleId = $parts[3];       // Extrahiert die Bestellartikel-ID aus dem Array   
+                    $parts = explode('_', $key);         // Teilt den Parameter-Namen an den Unterstrichen auf
                     
-                    // Konvertiert den Textstatus in einen numerischen Wert
-                    $statusValue = 0;
-                    if ($value === "bestellt") {
+                    // Korrektur für Pizzanamen mit Leerzeichen (z.B. "Prosciutto Crudo")
+                    $count = count($parts);
+                    if ($count >= 3) {
+                        $orderedArticleId = $parts[$count-1];  // Letztes Element ist die Bestellartikel-ID
+                        $orderingId = $parts[$count-2];        // Vorletztes Element ist die Bestellungs-ID
+                        
+                        // Konvertiert den Textstatus in einen numerischen Wert
                         $statusValue = 0;
-                    } elseif ($value === "im Ofen") {
-                        $statusValue = 1;
-                    } elseif ($value === "fertig") {
-                        $statusValue = 2;
-                    }
+                        if ($value === "bestellt") {
+                            $statusValue = 0;
+                        } elseif ($value === "im Ofen") {
+                            $statusValue = 1;
+                        } elseif ($value === "fertig") {
+                            $statusValue = 2;
+                        }
 
-                    // Verwendung einer vorbereiteten Anweisung, um SQL-Injection zu verhindern
-                    $stmt = $this->_database->prepare("UPDATE ordered_article SET status = ? WHERE ordering_id = ? AND ordered_article_id = ?");
-                    
-                    // Bindet die Parameter an die vorbereitete SQL-Anweisung. "iss" bedeutet: Integer und zwei Strings
-                    $stmt->bind_param("iss", $statusValue, $orderingId, $orderedArticleId);
-                    // Führt die vorbereitete SQL-Anweisung mit den gebundenen Parametern aus
-                    $stmt->execute();
-                    // Schließt die vorbereitete Anweisung und gibt die Ressourcen frei
-                    $stmt->close();
+                        // Verwendung einer vorbereiteten Anweisung, um SQL-Injection zu verhindern
+                        $stmt = $this->_database->prepare("UPDATE ordered_article SET status = ? WHERE ordering_id = ? AND ordered_article_id = ?");
+                        
+                        // Bindet die Parameter an die vorbereitete SQL-Anweisung. "iss" bedeutet: Integer und zwei Strings
+                        $stmt->bind_param("iss", $statusValue, $orderingId, $orderedArticleId);
+                        // Führt die vorbereitete SQL-Anweisung mit den gebundenen Parametern aus
+                        $stmt->execute();
+                        // Schließt die vorbereitete Anweisung und gibt die Ressourcen frei
+                        $stmt->close();
+                    }
                 }
             }
         }
