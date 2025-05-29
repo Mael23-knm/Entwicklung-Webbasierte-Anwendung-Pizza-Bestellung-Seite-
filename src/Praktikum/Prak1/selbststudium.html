@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="de">  
+<head>
+    <meta charset="UTF-8" />
+    <!-- für später: CSS include -->
+    <!-- <link rel="stylesheet" href="XXX.css"/> -->
+    <!-- für später: JavaScript include -->
+    <!-- <script src="XXX.js"></script> -->
+    <title>Pizza Bestellung's Seite</title>
+</head>
+<body>
+   <header class = "container ">
+         <section class = "container">
+            <h1>Bestellung</h1>
+            <h2>SpeiseKarte</h2>
+            <img src = "margherita.jpg" alt="Pizza" width="15%" height = "15%">
+            <h3>Margherita</h3>
+            <p>4,00 €</p>
+            <img src = "salami.jpg" alt="Pizza" width="15%" height = "15%">
+            <h3>Salami</h3>
+            <p>4,50 €</p>
+            <img src = "hawaii.jpg" alt="Pizza" width="15%" height = "15%">
+            <h3>Hawaii</h3>
+            <p>5,50 €</p>
+            <h1> Warenkorb</h1>
+            <form method ="post" action = "https://echo.fbi.h-da.de/" accept-charset="utf-8">
+            <select name = "pizza[]" multiple size = "5" tabindex = "1">
+                <option selected >Margherita</option>
+                <option>Salami</option>
+                <option>Hawaii</option>
+            </select>
+            <p> 14,50 € </p>
+            <input type = "text" name= "adresse" value = "Ihre adresse" placeholder=" Ihre Adresse" ><br>
+            <button type="reset" accesskey="b" tabindex="2"> Alle Löschen </button>
+            <button type ="button" accesskey="b" tabindex="3"> Auswahl Löschen </button>
+            <button type ="submit" accesskey="b" tabindex="4"> Bestellen </button>
+            </form>
+         </section>
+   </header>
+   <footer>
+    <p> diese Seite würde von Mael entwickelt</p>
+</footer>
+</body>
+</html>
+   
