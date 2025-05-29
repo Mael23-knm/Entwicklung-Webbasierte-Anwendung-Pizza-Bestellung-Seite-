@@ -155,8 +155,8 @@ EOT;
 
     protected function processReceivedData(): void
     {
-        // Elternklassen-Methode aufrufen
-        parent::processReceivedData();
+        // Elternklassen-Methode aufrufen,aber es gibt keine, deswegen habe ich es 
+        //parent::processReceivedData();
         
         // Überprüfen ob POST-Daten mit Status vorhanden sind
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['status'])) {
@@ -174,7 +174,7 @@ EOT;
     }
 
     /**
-     * This main-function has the only purpose to create an instance
+     * This main- function has the only purpose to create an instance
      * of the class and to get all the things going.
      * I.e. the operations of the class are called to produce
      * the output of the HTML-file.

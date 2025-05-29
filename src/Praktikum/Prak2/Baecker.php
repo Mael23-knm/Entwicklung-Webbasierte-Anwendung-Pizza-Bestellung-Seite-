@@ -17,7 +17,6 @@ class Baecker extends Page
     protected function __construct()
     {
         parent::__construct();
-        // to do: instantiate members representing substructures/blocks
     }
 
     public function __destruct()
@@ -33,9 +32,6 @@ class Baecker extends Page
      */
     protected function getViewData():array
     {
-        // to do: fetch data for this view from the database
-		// to do: return array containing data
-
         $SQLabfrage = "SELECT oa.ordered_article_id, oa.ordering_id, oa.article_id, oa.status, a.name 
                        FROM ordered_article oa
                        JOIN article a ON oa.article_id = a.article_id";
@@ -135,8 +131,46 @@ EOT;
      */
     protected function processReceivedData():void
     {
-        parent::processReceivedData();
-        // to do: call processReceivedData() for all members
+        // Elternklassen-Methode aufrufen , aber es gibt keine , deswegen habe ich es auskommentiert
+        //parent::processReceivedData();
+        
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {     // Überprüft ob die Anfrage vom Typ Post ist
+            // Durchläuft alle POST-Parameter
+            foreach ($_POST as $key => $value) {
+                
+                if (strpos($key, 'pizza_') === 0) {      // Prüft ob der Parameter mit 'pizza_' beginnt
+               
+                    $parts = explode('_', $key);         // Teilt den Parameter-Namen an den Unterstrichen auf
+                    
+                    // Korrektur für Pizzanamen mit Leerzeichen (z.B. "Prosciutto Crudo")
+                    $count = count($parts);
+                    if ($count >= 3) {
+                        $orderedArticleId = $parts[$count-1];  // Letztes Element ist die Bestellartikel-ID
+                        $orderingId = $parts[$count-2];        // Vorletztes Element ist die Bestellungs-ID
+                        
+                        // Konvertiert den Textstatus in einen numerischen Wert
+                        $statusValue = 0;
+                        if ($value === "bestellt") {
+                            $statusValue = 0;
+                        } elseif ($value === "im Ofen") {
+                            $statusValue = 1;
+                        } elseif ($value === "fertig") {
+                            $statusValue = 2;
+                        }
+
+                        // Verwendung einer vorbereiteten Anweisung, um SQL-Injection zu verhindern
+                        $stmt = $this->_database->prepare("UPDATE ordered_article SET status = ? WHERE ordering_id = ? AND ordered_article_id = ?");
+                        
+                        // Bindet die Parameter an die vorbereitete SQL-Anweisung. "iss" bedeutet: Integer und zwei Strings
+                        $stmt->bind_param("iss", $statusValue, $orderingId, $orderedArticleId);
+                        // Führt die vorbereitete SQL-Anweisung mit den gebundenen Parametern aus
+                        $stmt->execute();
+                        // Schließt die vorbereitete Anweisung und gibt die Ressourcen frei
+                        $stmt->close();
+                    }
+                }
+            }
+        }
     }
 
     /**
