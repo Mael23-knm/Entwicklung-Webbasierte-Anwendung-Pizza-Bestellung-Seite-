@@ -103,7 +103,6 @@ EOT;
                     $ArticleId = htmlspecialchars($pizza['article_id']);
                     $Name = htmlspecialchars($pizza['name']);
                     $Status = (int) $pizza['status'];
-                    var_dump($Status);
 
                     echo "<tr>";
                     echo "<td>$OrderingId-$Name</td>";
