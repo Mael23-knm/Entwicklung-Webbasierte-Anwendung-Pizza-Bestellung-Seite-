@@ -35,7 +35,7 @@ class Baecker extends Page
         $SQLabfrage = "SELECT oa.ordered_article_id, oa.ordering_id, oa.article_id, oa.status, a.name 
                        FROM ordered_article oa
                        JOIN article a ON oa.article_id = a.article_id
-                       ORDER BY oa.ordering_id";
+                       ORDER BY oa.ordering_id, oa.ordered_article_id, a.name";
         $Recordset = $this->_database->query($SQLabfrage);
         if (!$Recordset) {
             throw new Exception("Keine Pizza wurde bestellt");
