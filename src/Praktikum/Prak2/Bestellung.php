@@ -208,3 +208,4 @@ Bestellung::main();
 // like additional whitespace which will cause session 
 // initialization to fail ("headers already sent"). 
 //? >
+

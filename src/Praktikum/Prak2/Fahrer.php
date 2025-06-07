@@ -201,6 +201,8 @@ EOT;
                     $statusValue = 4;
                 }
                 
+
+                
                 // Status in der Datenbank aktualisieren (in der ordered_article Tabelle, nicht in ordering)
                 $updateQuery = "UPDATE ordered_article SET status = $statusValue 
                                WHERE ordering_id = $ordering_id";
