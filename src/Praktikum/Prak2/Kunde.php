@@ -18,18 +18,18 @@ class PageTemplate extends Page
     {
         $sql = "
             SELECT 
-                ordered_article.ordering_id,   
-                ordered_article.ordered_article_id,
-                ordered_article.status,
-                article.article_id,
-                article.name,
-                article.picture,
-                article.price,
+                oa.ordering_id,   
+                oa.ordered_article_id,
+                oa.status,
+                a.article_id,
+                a.name,
+                a.picture,
+                a.price,
                 ordering.address
-            FROM ordered_article
-            JOIN article ON ordered_article.article_id = article.article_id
-            JOIN ordering ON ordered_article.ordering_id = ordering.ordering_id
-            ORDER BY ordered_article.ordering_id
+            FROM ordered_article oa
+            JOIN article a ON oa.article_id = a.article_id
+            JOIN ordering ON oa.ordering_id = ordering.ordering_id
+            ORDER BY oa.ordering_id, oa.ordered_article_id, a.name
         ";
 
         $recordset = $this->_database->query($sql);
@@ -122,35 +122,7 @@ class PageTemplate extends Page
 
     protected function processReceivedData(): void
     {
-       // parent::processReceivedData();
-        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['bestellungen'])) {
-        foreach ($_POST['bestellungen'] as $orderingId => $artikelListe) {
-            foreach ($artikelListe as $artikel) {
-                $name = $this->_database->real_escape_string($artikel['name']);
-                $status = $this->_database->real_escape_string($artikel['status']);
-
-                // Optional: Status als Zahl zurückkonvertieren
-                $statusCode = match ($status) {
-                    'bestellt' => 0,
-                    'im Ofen' => 1,
-                    'fertig' => 2,
-                    'unterwegs' => 3,
-                    default => 0
-                };
-
-                // Update Statement (angenommen: name eindeutig für Artikel)
-                $sql = "
-                    UPDATE ordered_article 
-                    SET status = $statusCode 
-                    WHERE ordering_id = $orderingId 
-                    AND article_id = (
-                        SELECT article_id FROM article WHERE name = '$name' LIMIT 1
-                    )
-                ";
-                $this->_database->query($sql);
-            }
-        }
-     }
+       parent::processReceivedData();
     }
 
     public static function main(): void

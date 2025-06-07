@@ -3,7 +3,7 @@
 
 require_once './Page.php';
 
-class PageTemplate extends Page
+class Bestellung extends Page
 {
     // to do: declare reference variables for members 
     // representing substructures/blocks
@@ -187,7 +187,7 @@ class PageTemplate extends Page
     public static function main():void
     {
         try {
-            $page = new PageTemplate();
+            $page = new Bestellung();
             $page->processReceivedData();
             $page->generateView();
         } catch (Exception $e) {
@@ -200,7 +200,7 @@ class PageTemplate extends Page
 
 // This call is starting the creation of the page. 
 // That is input is processed and output is created.
-PageTemplate::main();
+Bestellung::main();
 
 // Zend standard does not like closing php-tag!
 // PHP doesn't require the closing tag (it is assumed when the file ends). 
@@ -208,3 +208,4 @@ PageTemplate::main();
 // like additional whitespace which will cause session 
 // initialization to fail ("headers already sent"). 
 //? >
+

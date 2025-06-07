@@ -34,7 +34,8 @@ class Baecker extends Page
     {
         $SQLabfrage = "SELECT oa.ordered_article_id, oa.ordering_id, oa.article_id, oa.status, a.name 
                        FROM ordered_article oa
-                       JOIN article a ON oa.article_id = a.article_id";
+                       JOIN article a ON oa.article_id = a.article_id
+                       ORDER BY oa.ordering_id, oa.ordered_article_id, a.name";
         $Recordset = $this->_database->query($SQLabfrage);
         if (!$Recordset) {
             throw new Exception("Keine Pizza wurde bestellt");
@@ -90,27 +91,32 @@ class Baecker extends Page
                     </tr>
 EOT;
 
+                $statusMapping = [
+                    0 => "bestellt",
+                    1 => "im Ofen",
+                    2 => "fertig"
+                ];
+
                 foreach ($Pizza as $pizza) {
                     $OrderedArticleId = htmlspecialchars($pizza['ordered_article_id']);
                     $OrderingId = htmlspecialchars($pizza['ordering_id']);
                     $ArticleId = htmlspecialchars($pizza['article_id']);
                     $Name = htmlspecialchars($pizza['name']);
-                    $Status = htmlspecialchars($pizza['status']);
+                    $Status = (int) $pizza['status'];
 
                     echo "<tr>";
-                    echo "<td>$Name</td>";
+                    echo "<td>$OrderingId-$Name</td>";
 
                     $statuses = ["bestellt", "im Ofen", "fertig"];
-                    foreach ($statuses as $state) {
+                    foreach ($statusMapping as $value => $state) {
                         $safeState = str_replace(' ', '_', $state);
-                        $checked = ($state === $Status) ? 'checked' : ''; // Check the current status
+                        $checked = ($value === $Status) ? 'checked' : ''; // Check the current status
                         echo "<td>";
-                        echo "<input type='radio' name='pizza_{$Name}_{$OrderingId}_{$OrderedArticleId}' value='$state' id='{$OrderingId}_{$safeState}' $checked>";
+                        echo "<input type='radio' name='pizza_{$Name}_{$OrderingId}_{$OrderedArticleId}' value='$state' id='{$OrderingId}_{$OrderedArticleId}_{$safeState}' $checked>";
                         echo "</td>";
                     }
                     echo "</tr>";
                 }
-        echo "</tr>";
 
         echo <<<EOT
             </table>
