@@ -50,33 +50,33 @@ protected function getViewData(){
                   FROM ordering o
                   JOIN ordered_article oa ON o.ordering_id = oa.ordering_id
                   JOIN article a ON oa.article_id = a.article_id
-                  WHERE oa.status IN ('fertig', 'unterwegs', 'geliefert')
+                  WHERE oa.status = 2 -- Nur fertige Bestellungen (status = 2 für 'fertig')
                   GROUP BY o.ordering_id";
 
 // Ausführen der Datenbankabfrage
 $RECORDSET = $this->_database->query($SQLabfrage);
 
-// Fehlerbehandlung falls keine Bestellungen vorhanden
-if(empty($RECORDSET)){
-    throw new Exception("Keine Bestellungen vorhanden" . $this->_database->error);
-}
+// Keine Fehler werfen, stattdessen leeres Array zurückgeben
+$bestellungen = array();
 
 // Array für die Bestellungsdaten erstellen
 $bestellungen = array();
-        // Durchlaufen der Datensätze und Formatierung der Daten
-        while ($Record = $RECORDSET->fetch_assoc()) {
-            $total_price = (float)$Record['total_price'];
+        // Durchlaufen der Datensätze und Formatierung der Daten, falls Bestellungen vorhanden sind
+        if ($RECORDSET && $RECORDSET->num_rows > 0) {
+            while ($Record = $RECORDSET->fetch_assoc()) {
+                $total_price = (float)$Record['total_price'];
 
-            $bestellungen[] = [
-                'ordering_id' => $Record['ordering_id'],
-                'kunde' => $Record['address'],
-                'pizzen' => $Record['pizzas'],
-                'preis' => number_format($total_price, 2, ',', '') . ' €',
-                'status' => $Record['status']
-            ];
+                $bestellungen[] = [
+                    'ordering_id' => $Record['ordering_id'],
+                    'kunde' => $Record['address'],
+                    'pizzen' => $Record['pizzas'],
+                    'preis' => number_format($total_price, 2, ',', '') . ' €',
+                    'status' => $Record['status']
+                ];
+            }
+            // Speicher freigeben
+            $RECORDSET->free();
         }
-        // Speicher freigeben
-        $RECORDSET->free();
         
         return $bestellungen;
 }
@@ -101,51 +101,72 @@ $bestellungen = array();
         <header class="container">
         <section class="container">
             <h2>Fahrer Übersicht</h2>
+EOT;
+
+        // Prüfen ob Bestellungen vorhanden sind
+        if (empty($bestellungen)) {
+            echo "<p>Keine Lieferungen stehen an.</p>";
+        } else {
+            echo <<<EOT
             <form action="Fahrer.php" method="post">
                 <table>
 EOT;
 
-        // Mögliche Status-Optionen definieren
-        $statusOptionen = ['fertig', 'unterwegs', 'geliefert'];
-        
-        // Für jede Bestellung eine Tabellenzeile erstellen
-        foreach ($bestellungen as $index => $bestellung) {
-            // XSS-Schutz durch Escaping der Ausgabewerte
-            $safeKunde = htmlspecialchars($bestellung['kunde']);
-            $safePizzen = htmlspecialchars($bestellung['pizzen']);
-            $safePreis = htmlspecialchars($bestellung['preis']);
-            $currentStatus = htmlspecialchars($bestellung['status']);
+            // Mögliche Status-Optionen definieren - nur fertig, unterwegs und geliefert
+            $statusOptionen = ['fertig', 'unterwegs', 'geliefert'];
             
-            // Kundeninformationen und Bestelldetails anzeigen
-            echo "<tr>";
-            echo "<td colspan='2'><b>{$safeKunde}</b><br>{$safePizzen}</td>";
-            echo "<td><b>{$safePreis}</b></td>";
-            echo "</tr>";
+            // Für jede Bestellung eine Tabellenzeile erstellen
+            foreach ($bestellungen as $index => $bestellung) {
+                // XSS-Schutz durch Escaping der Ausgabewerte
+                $safeKunde = htmlspecialchars($bestellung['kunde']);
+                $safePizzen = htmlspecialchars($bestellung['pizzen']);
+                $safePreis = htmlspecialchars($bestellung['preis']);
+                
+                // Status numerisch zu Text konvertieren
+                $statusText = "fertig"; // Default
+                $statusNum = (int)$bestellung['status'];
+                if ($statusNum === 2) {
+                    $statusText = "fertig";
+                } elseif ($statusNum === 3) {
+                    $statusText = "unterwegs";
+                } elseif ($statusNum === 4) {
+                    $statusText = "geliefert";
+                }
+                
+                // Kundeninformationen und Bestelldetails anzeigen
+                echo "<tr>";
+                echo "<td colspan='2'><b>{$safeKunde}</b><br>{$safePizzen}</td>";
+                echo "<td><b>{$safePreis}</b></td>";
+                echo "</tr>";
 
-            // Versteckte Felder für Bestellungs-ID und Kundeninformationen
-            echo "<tr>";
-            echo "<td>";
-            echo "<input type='hidden' name='ordering_id[$index]' value='{$bestellung['ordering_id']}'>";
-            echo "<input type='hidden' name='kunde[$index]' value='{$safeKunde}'>";
-            echo "</td>";
+                // Versteckte Felder für Bestellungs-ID und Kundeninformationen
+                echo "<tr>";
+                echo "<td>";
+                echo "<input type='hidden' name='ordering_id[$index]' value='{$bestellung['ordering_id']}'>";
+                echo "<input type='hidden' name='kunde[$index]' value='{$safeKunde}'>";
+                echo "</td>";
 
-            // Radio-Buttons für die Status-Auswahl
-            echo "<td colspan='2'>";
-            foreach ($statusOptionen as $status) {
-                $safeStatus = htmlspecialchars($status);
-                $checked = ($status === $currentStatus) ? 'checked' : '';
-                echo "<input type='radio' name='status[{$bestellung['ordering_id']}]' value='{$safeStatus}' id='status_{$index}_{$safeStatus}' {$checked}>";
-                echo "<label for='status_{$index}_{$safeStatus}'>$safeStatus</label> ";
+                // Radio-Buttons für die Status-Auswahl
+                echo "<td colspan='2'>";
+                foreach ($statusOptionen as $status) {
+                    $safeStatus = htmlspecialchars($status);
+                    $checked = ($status === $statusText) ? 'checked' : '';
+                    echo "<input type='radio' name='status[{$bestellung['ordering_id']}]' value='{$safeStatus}' id='status_{$index}_{$safeStatus}' {$checked}>";
+                    echo "<label for='status_{$index}_{$safeStatus}'>$safeStatus</label> ";
+                }
+                echo "</td>";
+                echo "</tr>";
             }
-            echo "</td>";
-            echo "</tr>";
-        }
 
-        // Formular abschließen
-        echo <<<EOT
+            // Formular abschließen
+            echo <<<EOT
                 </table>
                 <input type="submit" value="Status aktualisieren">
             </form>
+EOT;
+        }
+        
+        echo <<<EOT
         </section>
         </header>
 EOT;
@@ -161,15 +182,34 @@ EOT;
         // Überprüfen ob POST-Daten mit Status vorhanden sind
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['status'])) {
             foreach ($_POST['status'] as $ordering_id => $new_status) {
-                // SQL-Injection verhindern durch Escaping
-                $ordering_id = $this->_database->real_escape_string($ordering_id);
+                // Konvertieren des ordering_id zu einem Integer für sichere Verwendung in der Abfrage
+                $ordering_id = (int)$ordering_id;
+                // SQL-Injection verhindern durch Escaping (nur für Strings notwendig)
                 $new_status = $this->_database->real_escape_string($new_status);
                 
-                // Status in der Datenbank aktualisieren
-                $updateQuery = "UPDATE ordering SET status = '$new_status' 
+                // Konvertiert den Textstatus in einen numerischen Wert
+                $statusValue = 0;
+                if ($new_status === "bestellt") {
+                    $statusValue = 0;
+                } elseif ($new_status === "im Ofen") {
+                    $statusValue = 1;
+                } elseif ($new_status === "fertig") {
+                    $statusValue = 2;
+                } elseif ($new_status === "unterwegs") {
+                    $statusValue = 3;
+                } elseif ($new_status === "geliefert") {
+                    $statusValue = 4;
+                }
+                
+                // Status in der Datenbank aktualisieren (in der ordered_article Tabelle, nicht in ordering)
+                $updateQuery = "UPDATE ordered_article SET status = $statusValue 
                                WHERE ordering_id = $ordering_id";
                 $this->_database->query($updateQuery);
             }
+            
+            // PRG-Pattern: Nach POST-Verarbeitung umleiten, um Formular-Resubmission zu verhindern
+            header("Location: " . $_SERVER['PHP_SELF']);
+            exit();
         }
     }
 
