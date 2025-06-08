@@ -35,6 +35,7 @@ class Baecker extends Page
         $SQLabfrage = "SELECT oa.ordered_article_id, oa.ordering_id, oa.article_id, oa.status, a.name 
                        FROM ordered_article oa
                        JOIN article a ON oa.article_id = a.article_id
+                       WHERE oa.status < 3
                        ORDER BY oa.ordering_id, oa.ordered_article_id, a.name";
         $Recordset = $this->_database->query($SQLabfrage);
         if (!$Recordset) {
@@ -81,7 +82,12 @@ class Baecker extends Page
         <header class="container">
         <section class="container">
             <h2>Pizzabäcker Übersicht</h2>
-            <form action="http://localhost/Praktikum/Prak2/Baecker.php" method="post">
+EOT;
+        if (empty($Pizza)){
+            echo "<p>Keine Pizzen in der Warteschlange.</p>";
+        } else {
+            echo <<<EOT
+            <form action="Baecker.php" method="post">
                 <table>
                     <tr>
                         <th></th>
@@ -90,6 +96,7 @@ class Baecker extends Page
                         <th>fertig</th>
                     </tr>
 EOT;
+        }
 
                 $statusMapping = [
                     0 => "bestellt",
@@ -165,7 +172,9 @@ EOT;
                         }
 
                         // Verwendung einer vorbereiteten Anweisung, um SQL-Injection zu verhindern
-                        $stmt = $this->_database->prepare("UPDATE ordered_article SET status = ? WHERE ordering_id = ? AND ordered_article_id = ?");
+                        $stmt = $this->_database->prepare("UPDATE ordered_article 
+                                                          SET status = ? 
+                                                          WHERE ordering_id = ? AND ordered_article_id = ? AND status < 3");
                         
                         // Bindet die Parameter an die vorbereitete SQL-Anweisung. "iss" bedeutet: Integer und zwei Strings
                         $stmt->bind_param("iss", $statusValue, $orderingId, $orderedArticleId);
@@ -176,6 +185,8 @@ EOT;
                     }
                 }
             }
+            header("Location: " . $_SERVER['PHP_SELF']);
+            exit();
         }
     }
 
