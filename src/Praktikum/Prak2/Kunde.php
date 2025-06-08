@@ -56,7 +56,7 @@ class PageTemplate extends Page
     protected function generateView(): void
     {
         $allOrders = $this->getViewData();
-        $this->generatePageHeader("Alle Bestellungen");
+        $this->generatePageHeader("Kunde Übersicht");
 
                echo <<<EOT
              <main><section class='container'>
