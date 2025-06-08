@@ -60,7 +60,7 @@ class PageTemplate extends Page
 
                echo <<<EOT
              <main><section class='container'>
-            <form action="" method="post">
+            <form action="Kunde.php" method="post">
           EOT;
 
         foreach ($allOrders as $orderingId => $orderData) {
@@ -96,26 +96,26 @@ class PageTemplate extends Page
                 };
 
                     echo <<<EOT
-                <li>$name - Status: <span style='color: $farbe'>$status</span></li>
-              <input type='hidden' name='bestellungen[$orderingId][$index][name]' value='$name'>
-           <input type='hidden' name='bestellungen[$orderingId][$index][status]' value='$status'>
+                    <li>$name - Status: <span style='color: $farbe'>$status</span>
+                        <input type='hidden' name='bestellungen[$orderingId][$index][name]' value='$name'>
+                        <input type='hidden' name='bestellungen[$orderingId][$index][status]' value='$status'>
+                    </li>
            EOT;
             }
 
                $gesamtpreisFormatted = number_format($gesamtpreis, 2, ',', '.') . " €";
              echo <<<EOT
-           </ul><p><strong>Gesamtpreis:</strong> $gesamtpreisFormatted</p><hr>
-        <input type='hidden' name='adresse[$orderingId]' value='$adresse'>
-        EOT;   
+             </ul><p><strong>Gesamtpreis:</strong> $gesamtpreisFormatted</p><hr>
+                <input type='hidden' name='adresse[$orderingId]' value='$adresse'>
+EOT;   
         }
 
             echo <<<EOT
-                 </table>
                <input type="submit" value="Status aktualisieren">
              </form>
-           </section>
-         </header>
-       EOT;
+            </section>
+           </main>
+EOT;
 
         $this->generatePageFooter();
     }
