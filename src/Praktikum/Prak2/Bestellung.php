@@ -70,7 +70,11 @@ class Bestellung extends Page
     {
         $Article = $this->getViewData(); //NOSONAR ignore unused $data
         $this->generatePageHeader('Bestellung Übersicht'); //to do: set optional parameters
-        //var_dump($Article);
+
+        if (isset($_GET['error']) && $_GET['error'] === 'empty_selection') {
+        echo "<p style='color: red;'>Fehlende Auswahl oder Adresse. Bitte erneut versuchen.</p>";
+        }
+
         echo <<<HTML
         <header>
             <h1>Bestellung</h1>
@@ -165,10 +169,11 @@ class Bestellung extends Page
                 $articles = $this->getViewData(); // Fetch articles again
 
                 header("Location: Kunde.php?orderId={$orderingId}");
-                exit;
+                exit();
 
             } else {
-                echo "<p>Fehlende Auswahl oder Adresse. Bitte erneut versuchen.</p>";
+                header("Location: Bestellung.php?error=empty_selection");
+                exit();
             }
         }
     }
