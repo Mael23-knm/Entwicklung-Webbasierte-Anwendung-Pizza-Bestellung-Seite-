@@ -133,7 +133,10 @@ EOT;
      */
     protected function processReceivedData():void
     {
-
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            header("Location: " . $_SERVER['PHP_SELF']);
+            exit();
+        }
     }
 } // end of class
 

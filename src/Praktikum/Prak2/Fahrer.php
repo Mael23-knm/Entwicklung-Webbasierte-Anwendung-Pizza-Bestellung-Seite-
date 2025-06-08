@@ -1,10 +1,8 @@
 <?php declare(strict_types=1);
 //UTF-8 marker äöüÄÖÜß€
 
-// Einbinden der übergeordneten Seitenklasse
 require_once './page.php';
 
-// Klasse für die Fahreransicht, erbt von der Basisklasse Page
 class Fahrer extends Page
 {
 
@@ -20,14 +18,12 @@ class Fahrer extends Page
 
 protected function __construct()
 {
-    // Konstruktor der Elternklasse aufrufen
     parent::__construct();
     // to do: instantiate members representing substructures/blocks
 }
 
 public function __destruct()
 {
-    // Destruktor der Elternklasse aufrufen
     parent::__destruct();
 }
 
@@ -39,29 +35,29 @@ public function __destruct()
 	 * This may be a normal array, an empty array or an associative array.
      */
 
-protected function getViewData(){
-
-    // SQL-Abfrage um alle relevanten Bestellungsdaten zu holen
-    // Gruppiert nach Bestellungs-ID mit Summen und Verknüpfungen
-    $SQLabfrage = "SELECT o.ordering_id, o.address, 
-                  MAX(oa.status) as status,  
-                  GROUP_CONCAT(a.name SEPARATOR ', ') as pizzas,
-                  SUM(a.price) as total_price
+protected function getViewData()
+{
+    $SQLabfrage = "SELECT o.ordering_id, o.address,   
+                  GROUP_CONCAT(a.name ORDER BY oa.ordered_article_id, a.name SEPARATOR ', ') as pizzas,
+                  SUM(a.price) as total_price,
+                  MAX(oa.status) as status
                   FROM ordering o
                   JOIN ordered_article oa ON o.ordering_id = oa.ordering_id
                   JOIN article a ON oa.article_id = a.article_id
-                  WHERE oa.status = 2 -- Nur fertige Bestellungen (status = 2 für 'fertig')
-                  GROUP BY o.ordering_id";
+                  WHERE o.ordering_id NOT IN ( -- Show only pizzas with status 2 (fertig) or 3 (unterwegs) 
+                        SELECT ordering_id
+                        FROM ordered_article
+                        WHERE status < 2
+                  ) AND o.ordering_id NOT IN (
+                        SELECT ordering_id
+                        FROM ordered_article
+                        WHERE status > 3
+                  )
+                  GROUP BY o.ordering_id
+                  ORDER BY o.ordering_id";
 
-// Ausführen der Datenbankabfrage
 $RECORDSET = $this->_database->query($SQLabfrage);
-
-// Keine Fehler werfen, stattdessen leeres Array zurückgeben
 $bestellungen = array();
-
-// Array für die Bestellungsdaten erstellen
-$bestellungen = array();
-        // Durchlaufen der Datensätze und Formatierung der Daten, falls Bestellungen vorhanden sind
         if ($RECORDSET && $RECORDSET->num_rows > 0) {
             while ($Record = $RECORDSET->fetch_assoc()) {
                 $total_price = (float)$Record['total_price'];
@@ -74,7 +70,6 @@ $bestellungen = array();
                     'status' => $Record['status']
                 ];
             }
-            // Speicher freigeben
             $RECORDSET->free();
         }
         
@@ -92,18 +87,14 @@ $bestellungen = array();
 
     protected function generateView(): void
     {
-        // Bestelldaten abrufen und Seitenkopf generieren
         $bestellungen = $this->getViewData();
         $this->generatePageHeader('Fahrer Übersicht');
         
-        // HTML-Grundstruktur für die Fahreransicht
         echo <<<EOT
         <header class="container">
         <section class="container">
             <h2>Fahrer Übersicht</h2>
 EOT;
-
-        // Prüfen ob Bestellungen vorhanden sind
         if (empty($bestellungen)) {
             echo "<p>Keine Lieferungen stehen an.</p>";
         } else {
@@ -111,18 +102,13 @@ EOT;
             <form action="Fahrer.php" method="post">
                 <table>
 EOT;
-
-            // Mögliche Status-Optionen definieren - nur fertig, unterwegs und geliefert
             $statusOptionen = ['fertig', 'unterwegs', 'geliefert'];
             
-            // Für jede Bestellung eine Tabellenzeile erstellen
             foreach ($bestellungen as $index => $bestellung) {
-                // XSS-Schutz durch Escaping der Ausgabewerte
                 $safeKunde = htmlspecialchars($bestellung['kunde']);
                 $safePizzen = htmlspecialchars($bestellung['pizzen']);
                 $safePreis = htmlspecialchars($bestellung['preis']);
                 
-                // Status numerisch zu Text konvertieren
                 $statusText = "fertig"; // Default
                 $statusNum = (int)$bestellung['status'];
                 if ($statusNum === 2) {
@@ -133,20 +119,17 @@ EOT;
                     $statusText = "geliefert";
                 }
                 
-                // Kundeninformationen und Bestelldetails anzeigen
                 echo "<tr>";
                 echo "<td colspan='2'><b>{$safeKunde}</b><br>{$safePizzen}</td>";
                 echo "<td><b>{$safePreis}</b></td>";
                 echo "</tr>";
 
-                // Versteckte Felder für Bestellungs-ID und Kundeninformationen
                 echo "<tr>";
                 echo "<td>";
                 echo "<input type='hidden' name='ordering_id[$index]' value='{$bestellung['ordering_id']}'>";
                 echo "<input type='hidden' name='kunde[$index]' value='{$safeKunde}'>";
                 echo "</td>";
 
-                // Radio-Buttons für die Status-Auswahl
                 echo "<td colspan='2'>";
                 foreach ($statusOptionen as $status) {
                     $safeStatus = htmlspecialchars($status);
@@ -158,7 +141,6 @@ EOT;
                 echo "</tr>";
             }
 
-            // Formular abschließen
             echo <<<EOT
                 </table>
                 <input type="submit" value="Status aktualisieren">
@@ -175,19 +157,12 @@ EOT;
     }
 
     protected function processReceivedData(): void
-    {
-        // Elternklassen-Methode aufrufen,aber es gibt keine, deswegen habe ich es 
-        //parent::processReceivedData();
-        
-        // Überprüfen ob POST-Daten mit Status vorhanden sind
+    {        
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['status'])) {
             foreach ($_POST['status'] as $ordering_id => $new_status) {
-                // Konvertieren des ordering_id zu einem Integer für sichere Verwendung in der Abfrage
                 $ordering_id = (int)$ordering_id;
-                // SQL-Injection verhindern durch Escaping (nur für Strings notwendig)
                 $new_status = $this->_database->real_escape_string($new_status);
                 
-                // Konvertiert den Textstatus in einen numerischen Wert
                 $statusValue = 0;
                 if ($new_status === "bestellt") {
                     $statusValue = 0;
@@ -200,16 +175,12 @@ EOT;
                 } elseif ($new_status === "geliefert") {
                     $statusValue = 4;
                 }
-                
 
-                
-                // Status in der Datenbank aktualisieren (in der ordered_article Tabelle, nicht in ordering)
                 $updateQuery = "UPDATE ordered_article SET status = $statusValue 
                                WHERE ordering_id = $ordering_id";
                 $this->_database->query($updateQuery);
             }
             
-            // PRG-Pattern: Nach POST-Verarbeitung umleiten, um Formular-Resubmission zu verhindern
             header("Location: " . $_SERVER['PHP_SELF']);
             exit();
         }
@@ -227,7 +198,6 @@ EOT;
 	 * @return void
      */
 
-    // Hauptmethode zum Starten der Anwendung
     public static function main(): void
     {
         try {
@@ -241,7 +211,6 @@ EOT;
     }
 }
 
-// Seite initialisieren und ausführen
 Fahrer::main();
 
 // Zend standard does not like closing php-tag!
