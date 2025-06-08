@@ -2,7 +2,7 @@
 // UTF-8 marker äöüÄÖÜß€
 require_once './Page.php';
 
-class PageTemplate extends Page
+class Kunde extends Page
 {
     protected function __construct()
     {
@@ -128,7 +128,7 @@ EOT;
     public static function main(): void
     {
         try {
-            $page = new PageTemplate();
+            $page = new Kunde();
             $page->processReceivedData();
             $page->generateView();
         } catch (Exception $e) {
@@ -138,4 +138,4 @@ EOT;
     }
 }
 
-PageTemplate::main();
+Kunde::main();
