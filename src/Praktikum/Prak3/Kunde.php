@@ -25,19 +25,16 @@ class Kunde extends Page
             $orderingId = $_SESSION['last_ordering_id'];
             $sql = "
             SELECT 
-                oa.ordering_id,   
-                oa.ordered_article_id,
+                oa.ordering_id,
                 oa.status,
-                a.article_id,
                 a.name,
-                a.picture,
                 a.price,
-                ordering.address
+                o.address
             FROM ordered_article oa
             JOIN article a ON oa.article_id = a.article_id
-            JOIN ordering ON oa.ordering_id = ordering.ordering_id
+            JOIN ordering o ON oa.ordering_id = o.ordering_id
             WHERE oa.ordering_id = $orderingId
-            ORDER BY oa.ordering_id, oa.ordered_article_id, a.name
+            ORDER BY oa.ordering_id
         ";
 
             $recordset = $this->_database->query($sql);
