@@ -23,7 +23,7 @@ class Kunde extends Page
 
         if (isset($_SESSION['last_ordering_id'])){
             $orderingId = $_SESSION['last_ordering_id'];
-            $sql = "
+            $SQLabfrage = "
             SELECT 
                 oa.ordering_id,
                 oa.status,
@@ -37,7 +37,7 @@ class Kunde extends Page
             ORDER BY oa.ordering_id
         ";
 
-            $recordset = $this->_database->query($sql);
+            $recordset = $this->_database->query($SQLabfrage);
             if (!$recordset) {
                 throw new Exception("Abfrage fehlgeschlagen: " . $this->_database->error);
             }
