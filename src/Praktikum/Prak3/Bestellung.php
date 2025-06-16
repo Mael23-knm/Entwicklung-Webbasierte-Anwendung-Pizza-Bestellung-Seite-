@@ -77,37 +77,37 @@ class Bestellung extends Page
         echo "<p style='color: red;'>Fehlende Auswahl oder Adresse. Bitte erneut versuchen.</p>";
         }
 
-        echo <<<HTML
+        echo <<<EOT
         <header>
             <h1>Bestellung</h1>
         </header>
         <main>
             <section id="pizzaMenu">
                 <h2>Speisekarte</h2>
-        HTML;
+        EOT;
 
         foreach ($Article as $pizza) {
             $name = htmlspecialchars($pizza["name"]);
             $price = number_format((float)$pizza["price"], 2, ',', '') . ' €';
             $pic = htmlspecialchars($pizza["picture"]);
 
-            echo <<<HTML
+            echo <<<EOT
             <article>
                 <h3>{$name}</h3>
                 <img src="../../Bilder/{$pic}" width="250" height="250" alt="" title="{$name}">
                 <p>{$price}</p>
             </article>
-            HTML;
+            EOT;
         }
 
-        echo <<<HTML
+        echo <<<EOT
         </section>
 
         <section id="Warenkorb">
             <h2>Warenkorb</h2>
             <form action="Bestellung.php" method="post" accept-charset="UTF-8">
                 <select name="selectedPizzas[]" size="5" multiple>
-        HTML;
+        EOT;
 
         foreach ($Article as $pizza) {
             $articleId = htmlspecialchars($pizza["article_id"]);
@@ -116,7 +116,7 @@ class Bestellung extends Page
         }
 
         //to do: change hardcoded price
-        echo <<<HTML
+        echo <<<EOT
                 </select>
                 <p>45,5€</p>
 
@@ -127,7 +127,7 @@ class Bestellung extends Page
             </form>
         </section>
     </main>
-    HTML;
+    EOT;
 
         $this->generatePageFooter();
     }
