@@ -1,0 +1,167 @@
+<?php declare(strict_types=1);
+// UTF-8 marker äöüÄÖÜß€
+
+session_start();
+
+require_once './Page.php';
+
+class Bestellung extends Page
+{
+
+    protected function __construct()
+    {
+        parent::__construct();
+    }
+
+    public function __destruct()
+    {
+        parent::__destruct();
+    }
+
+    protected function getViewData():array
+    {
+        $SQLabfrage = "SELECT article_id, name, price, picture FROM article";
+        $Recordset = $this->_database->query($SQLabfrage);
+        if (!$Recordset) {
+            throw new Exception("Fehler beim Aufrufen der Pizza-Daten");
+        }
+        $Articles = array();
+        $Record = $Recordset->fetch_assoc();
+        while ($Record){
+            $MyArticleID = $Record['article_id'];
+            $MyName = $Record['name'];
+            $MyPrice = $Record['price'];
+            $MyPicture = $Record['picture'];
+            $Articles[] = [
+                'article_id' => $MyArticleID,
+                'name' => $MyName,
+                'price' => $MyPrice,
+                'picture' => $MyPicture
+            ];
+
+            $Record = $Recordset->fetch_assoc();
+        }
+        $Recordset->free();
+
+        return $Articles;
+    }
+
+    protected function generateView():void
+    {
+        $Article = $this->getViewData(); //NOSONAR ignore unused $data
+        $this->generatePageHeader('Bestellung Übersicht'); //to do: set optional parameters
+
+        if (isset($_GET['error']) && $_GET['error'] === 'empty_selection') {
+        echo "<p style='color: red;'>Fehlende Auswahl oder Adresse. Bitte erneut versuchen.</p>";
+        }
+
+        echo <<<EOT
+        <header>
+            <h1>Bestellung</h1>
+        </header>
+        <main>
+            <section id="pizzaMenu">
+                <h2>Speisekarte</h2>
+        EOT;
+
+        foreach ($Article as $pizza) {
+            $name = htmlspecialchars($pizza["name"]);
+            $price = number_format((float)$pizza["price"], 2, ',', '') . ' €';
+            $pic = htmlspecialchars($pizza["picture"]);
+
+            echo <<<EOT
+            <article>
+                <h3>{$name}</h3>
+                <img src="../../Bilder/{$pic}" width="250" height="250" alt="" title="{$name}">
+                <p>{$price}</p>
+            </article>
+            EOT;
+        }
+
+        echo <<<EOT
+        </section>
+
+        <section id="Warenkorb">
+            <h2>Warenkorb</h2>
+            <form action="Bestellung.php" method="post" accept-charset="UTF-8">
+                <select name="selectedPizzas[]" size="5" multiple>
+        EOT;
+
+        foreach ($Article as $pizza) {
+            $articleId = htmlspecialchars($pizza["article_id"]);
+            $name = htmlspecialchars($pizza["name"]);
+            echo "<option value='{$articleId}'>{$name}</option>";
+        }
+
+        //to do: change hardcoded price
+        echo <<<EOT
+                </select>
+                <p>45,5€</p>
+
+                <input type="hidden" name="totalPrice" value="45.5€">
+                <input type="text" name="adresse" placeholder="Ihre Adresse" size="30" maxlength="80" required>
+                <input type="submit" value="Bestellen">
+                <input type="reset" value="Alle Löschen">
+            </form>
+        </section>
+    </main>
+    EOT;
+
+        $this->generatePageFooter();
+    }
+
+    protected function processReceivedData():void
+    {
+        if ($_SERVER["REQUEST_METHOD"] === "POST") {
+            if (isset($_POST['selectedPizzas'], $_POST['adresse']) && 
+                !empty($_POST['selectedPizzas']) && 
+                !empty($_POST['adresse'])
+                ) {
+                $adresse = $this->_database->real_escape_string(trim($_POST['adresse']));
+
+                // 1. Insert into ordering
+                $sql = "INSERT INTO `ordering` (`address`, `ordering_time`) VALUES ('{$adresse}', NOW())";
+                $this->_database->query($sql);
+
+                if ($this->_database->affected_rows <= 0) {
+                   throw new Exception("Konnte Bestellung nicht speichern.");
+                }
+
+                $orderingId = $this->_database->insert_id;
+                $_SESSION['last_ordering_id'] = $orderingId;
+
+                // 2. Insert each selected pizza into ordered_article
+                foreach ($_POST['selectedPizzas'] as $articleId) {
+                    $articleId = intval($articleId);
+                    $sql = "INSERT INTO `ordered_article` (`article_id`, `ordering_id`, `status`) VALUES ({$articleId}, {$orderingId}, 0)";
+                    $this->_database->query($sql);
+                }
+
+                // Fetch articles again to get their names
+                $articles = $this->getViewData(); // Fetch articles again
+
+                header("Location: Kunde.php?orderId={$orderingId}");
+                exit();
+
+            } else {
+                header("Location: Bestellung.php?error=empty_selection");
+                exit();
+            }
+        }
+    }
+
+    public static function main():void
+    {
+        try {
+            $page = new Bestellung();
+            $page->processReceivedData();
+            $page->generateView();
+        } catch (Exception $e) {
+            //header("Content-type: text/plain; charset=UTF-8");
+            header("Content-type: text/html; charset=UTF-8");
+            echo $e->getMessage();
+        }
+    }
+}
+
+Bestellung::main();
