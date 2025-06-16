@@ -5,15 +5,6 @@ require_once './Page.php';
 
 class Baecker extends Page
 {
-    // to do: declare reference variables for members 
-    // representing substructures/blocks
-
-    /**
-     * Instantiates members (to be defined above).
-     * Calls the constructor of the parent i.e. page class.
-     * So, the database connection is established.
-     * @throws Exception
-     */
     protected function __construct()
     {
         parent::__construct();
@@ -24,12 +15,6 @@ class Baecker extends Page
         parent::__destruct();
     }
 
-    /**
-     * Fetch all data that is necessary for later output.
-     * Data is returned in an array e.g. as associative array.
-	 * @return array An array containing the requested data. 
-	 * This may be a normal array, an empty array or an associative array.
-     */
     protected function getViewData():array
     {
         $SQLabfrage = "SELECT oa.ordered_article_id, oa.ordering_id, oa.article_id, oa.status, a.name 
@@ -65,18 +50,10 @@ class Baecker extends Page
         return $Pizzas;
     }
 
-    /**
-     * First the required data is fetched and then the HTML is
-     * assembled for output. i.e. the header is generated, the content
-     * of the page ("view") is inserted and -if available- the content of
-     * all views contained is generated.
-     * Finally, the footer is added.
-	 * @return void
-     */
     protected function generateView():void
     {
-        $Pizza = $this->getViewData(); //NOSONAR ignore unused $data
-        $this->generatePageHeader('Pizzabäcker Übersicht'); //to do: set optional parameters
+        $Pizza = $this->getViewData(); 
+        $this->generatePageHeader('Pizzabäcker Übersicht');
         //var_dump($Pizza);
         echo <<<EOT
         <header class="container">
@@ -117,7 +94,7 @@ EOT;
                     $statuses = ["bestellt", "im Ofen", "fertig"];
                     foreach ($statusMapping as $value => $state) {
                         $safeState = str_replace(' ', '_', $state);
-                        $checked = ($value === $Status) ? 'checked' : ''; // Check the current status
+                        $checked = ($value === $Status) ? 'checked' : '';
                         echo "<td>";
                         echo "<input type='radio' name='pizza_{$Name}_{$OrderingId}_{$OrderedArticleId}' value='$state' id='{$OrderingId}_{$OrderedArticleId}_{$safeState}' $checked>";
                         echo "</td>";
@@ -136,17 +113,8 @@ EOT;
         $this->generatePageFooter();
     }
 
-    /**
-     * Processes the data that comes via GET or POST.
-     * If this page is supposed to do something with submitted
-     * data do it here.
-	 * @return void
-     */
     protected function processReceivedData():void
     {
-        // Elternklassen-Methode aufrufen , aber es gibt keine , deswegen habe ich es auskommentiert
-        //parent::processReceivedData();
-        
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {     // Überprüft ob die Anfrage vom Typ Post ist
             // Durchläuft alle POST-Parameter
             foreach ($_POST as $key => $value) {
@@ -190,17 +158,6 @@ EOT;
         }
     }
 
-    /**
-     * This main-function has the only purpose to create an instance
-     * of the class and to get all the things going.
-     * I.e. the operations of the class are called to produce
-     * the output of the HTML-file.
-            * The name "main" is no keyword for php. It is just used to
-     * indicate that function as the central starting point.
-     * To make it simpler this is a static function. That is you can simply
-     * call it without first creating an instance of the class.
-	 * @return void
-     */
     public static function main():void
     {
         try {
@@ -215,13 +172,4 @@ EOT;
     }
 }
 
-// This call is starting the creation of the page. 
-// That is input is processed and output is created.
 Baecker::main();
-
-// Zend standard does not like closing php-tag!
-// PHP doesn't require the closing tag (it is assumed when the file ends). 
-// Not specifying the closing ? >  helps to prevent accidents 
-// like additional whitespace which will cause session 
-// initialization to fail ("headers already sent"). 
-//? >
