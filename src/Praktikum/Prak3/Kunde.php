@@ -70,7 +70,7 @@ class Kunde extends Page
                echo <<<EOT
              <main>
                 <section class='container'>
-                    <h2>Bestellungen Übersicht</h2>
+                    <h2>Kunde Übersicht</h2>
                     <form action="Kunde.php" method="post">
           EOT;
         if (empty($allOrders)) {
