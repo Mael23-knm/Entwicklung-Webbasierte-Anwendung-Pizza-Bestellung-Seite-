@@ -59,6 +59,12 @@ class Baecker extends Page
         <header class="container">
         <section class="container">
             <h2>Pizzabäcker Übersicht</h2>
+            <nav>
+                <a href="Bestellung.php">Bestellung</a>
+                <a href="Baecker.php">Bäcker</a>
+                <a href="Kunde.php">Kunde</a>
+                <a href="Fahrer.php">Fahrer</a>
+            </nav>
 EOT;
         if (empty($Pizza)){
             echo "<p>Keine Pizzen in der Warteschlange.</p>";

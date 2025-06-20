@@ -68,6 +68,12 @@ class Kunde extends Page
              <main>
                 <section class='container'>
                     <h2>Kunde Übersicht</h2>
+                    <nav>
+                        <a href="Bestellung.php">Bestellung</a>
+                        <a href="Baecker.php">Bäcker</a>
+                        <a href="Kunde.php">Kunde</a>
+                        <a href="Fahrer.php">Fahrer</a>
+                    </nav>
                     <form action="Kunde.php" method="post">
           EOT;
         if (empty($allOrders)) {

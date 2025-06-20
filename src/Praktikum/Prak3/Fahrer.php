@@ -65,6 +65,12 @@ class Fahrer extends Page
         <header class="container">
         <section class="container">
             <h2>Fahrer Übersicht</h2>
+            <nav>
+                <a href="Bestellung.php">Bestellung</a>
+                <a href="Baecker.php">Bäcker</a>
+                <a href="Kunde.php">Kunde</a>
+                <a href="Fahrer.php">Fahrer</a>
+            </nav>
 EOT;
         if (empty($bestellungen)) {
             echo "<p>Keine Lieferungen stehen an.</p>";

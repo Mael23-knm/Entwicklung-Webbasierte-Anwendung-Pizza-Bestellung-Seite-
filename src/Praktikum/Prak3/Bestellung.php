@@ -58,6 +58,12 @@ class Bestellung extends Page
         echo <<<EOT
         <header>
             <h1>Bestellung</h1>
+            <nav>
+                <a href="Bestellung.php">Bestellung</a>
+                <a href="Baecker.php">Bäcker</a>
+                <a href="Kunde.php">Kunde</a>
+                <a href="Fahrer.php">Fahrer</a>
+            </nav>
         </header>
         <main>
             <section id="pizzaMenu">
