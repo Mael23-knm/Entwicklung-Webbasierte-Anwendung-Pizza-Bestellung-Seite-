@@ -55,21 +55,21 @@ class Baecker extends Page
         $Pizza = $this->getViewData(); 
         $this->generatePageHeader('Pizzabäcker Übersicht');
         //var_dump($Pizza);
-        echo <<<EOT
+        echo <<<HTML
         <header class="container">
         <section class="container">
-            <h2>Pizzabäcker Übersicht</h2>
-            <nav>
-                <a href="Bestellung.php">Bestellung</a>
-                <a href="Baecker.php">Bäcker</a>
-                <a href="Kunde.php">Kunde</a>
-                <a href="Fahrer.php">Fahrer</a>
-            </nav>
-EOT;
+            <h1>Pizzabäcker Übersicht</h1>
+            <ul>
+                <li><a href="Bestellung.php">Bestellung</a></li>
+                <li><a href="Baecker.php">Bäcker</a></li>
+                <li><a href="Kunde.php">Kunde</a></li>
+                <li><a href="Fahrer.php">Fahrer</a></li>
+            </ul>
+HTML;
         if (empty($Pizza)){
             echo "<p>Keine Pizzen in der Warteschlange.</p>";
         } else {
-            echo <<<EOT
+            echo <<<HTML
             <form action="Baecker.php" method="post">
                 <table>
                     <tr>
@@ -78,7 +78,7 @@ EOT;
                         <th>im Ofen</th>
                         <th>fertig</th>
                     </tr>
-EOT;
+HTML;
         }
 
                 $statusMapping = [
@@ -108,13 +108,13 @@ EOT;
                     echo "</tr>";
                 }
 
-        echo <<<EOT
+        echo <<<HTML
             </table>
             <input type="submit" value="Status aktualisieren">
         </form>
     </section>
 </header>
-EOT;
+HTML;
 
         $this->generatePageFooter();
     }
