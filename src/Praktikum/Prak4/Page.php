@@ -102,7 +102,7 @@ abstract class Page
     <!-- für später: CSS include -->
     <link rel="stylesheet" href="style.css">
     <!-- für später: JavaScript include -->
-    <!-- <script src="script.js"></script> -->
+    <script src="script.js"></script>
 </head>
 <body>
 
