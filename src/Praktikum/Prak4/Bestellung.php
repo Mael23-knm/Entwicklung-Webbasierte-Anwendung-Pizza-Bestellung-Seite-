@@ -71,14 +71,16 @@ class Bestellung extends Page
         HTML;
 
         foreach ($Article as $pizza) {
+            $id = htmlspecialchars($pizza["article_id"]);
             $name = htmlspecialchars($pizza["name"]);
+            $rawPrice = (float)$pizza["price"];
             $price = number_format((float)$pizza["price"], 2, ',', '') . ' €';
             $pic = htmlspecialchars($pizza["picture"]);
 
             echo <<<HTML
             <article>
                 <h3>{$name}</h3>
-                <img class="responsive-image" src="../../Bilder/{$pic}" width="250" height="250" alt="" title="{$name}">
+                <img class="responsive-image" id="{$id}" data-pizza-name="{$name}" data-pizza-price="{$rawPrice}" src="../../Bilder/{$pic}" width="250" height="250" alt="">
                 <p>{$price}</p>
             </article>
             HTML;
@@ -93,20 +95,15 @@ class Bestellung extends Page
                 <select name="selectedPizzas[]" size="5" multiple>
         HTML;
 
-        foreach ($Article as $pizza) {
-            $articleId = htmlspecialchars($pizza["article_id"]);
-            $name = htmlspecialchars($pizza["name"]);
-            echo "<option value='{$articleId}'>{$name}</option>";
-        }
-
         //to do: change hardcoded price
         echo <<<HTML
                 </select>
-                <p>45,5€</p>
+                <p id="totalPrice">0 €</p>
 
-                <input type="hidden" name="totalPrice" value="45.5€">
+                <input type="hidden" id="hiddenTotalPrice" name="totalPrice" value="0">
                 <input type="text" name="adresse" placeholder="Ihre Adresse" size="30" maxlength="80" required>
                 <input type="submit" value="Bestellen">
+                <input type="button" id="removeSelected" value="Auswahl löschen">
                 <input type="reset" value="Alle Löschen">
             </form>
         </section>
