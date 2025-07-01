@@ -70,7 +70,7 @@ HTML;
             echo "<p>Keine Pizzen in der Warteschlange.</p>";
         } else {
             echo <<<HTML
-            <form action="Baecker.php" method="post">
+            <form id="baeckerForm" action="Baecker.php" method="post">
                 <table>
                     <tr>
                         <th></th>
@@ -102,7 +102,8 @@ HTML;
                         $safeState = str_replace(' ', '_', $state);
                         $checked = ($value === $Status) ? 'checked' : '';
                         echo "<td>";
-                        echo "<input type='radio' name='pizza_{$Name}_{$OrderingId}_{$OrderedArticleId}' value='$state' id='{$OrderingId}_{$OrderedArticleId}_{$safeState}' $checked>";
+                        echo "<input type='radio' name='pizza_{$Name}_{$OrderingId}_{$OrderedArticleId}' value='$state' id='{$OrderingId}_{$OrderedArticleId}_{$safeState}' $checked onclick=\"document.forms['baeckerForm'].submit();\">";
+
                         echo "</td>";
                     }
                     echo "</tr>";
@@ -110,7 +111,6 @@ HTML;
 
         echo <<<HTML
             </table>
-            <input type="submit" value="Status aktualisieren">
         </form>
     </section>
 </header>

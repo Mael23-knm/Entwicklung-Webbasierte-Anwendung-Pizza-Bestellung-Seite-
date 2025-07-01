@@ -76,7 +76,7 @@ HTML;
             echo "<p>Keine Lieferungen stehen an.</p>";
         } else {
             echo <<<HTML
-            <form action="Fahrer.php" method="post">
+            <form id="fahrerForm" action="Fahrer.php" method="post">
                 <table>
 HTML;
             $statusOptionen = ['fertig', 'unterwegs', 'geliefert'];
@@ -111,7 +111,7 @@ HTML;
                 foreach ($statusOptionen as $status) {
                     $safeStatus = htmlspecialchars($status);
                     $checked = ($status === $statusText) ? 'checked' : '';
-                    echo "<input type='radio' name='status[{$bestellung['ordering_id']}]' value='{$safeStatus}' id='status_{$index}_{$safeStatus}' {$checked}>";
+                    echo "<input type='radio' name='status[{$bestellung['ordering_id']}]' value='{$safeStatus}' id='status_{$index}_{$safeStatus}' {$checked} onclick=\"document.forms['fahrerForm'].submit();\">";
                     echo "<label for='status_{$index}_{$safeStatus}'>$safeStatus</label> ";
                 }
                 echo "</td>";
@@ -120,7 +120,6 @@ HTML;
 
             echo <<<HTML
                 </table>
-                <input type="submit" value="Status aktualisieren">
             </form>
 HTML;
         }
