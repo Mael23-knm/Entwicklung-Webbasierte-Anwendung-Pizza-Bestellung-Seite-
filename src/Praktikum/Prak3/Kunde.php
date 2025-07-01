@@ -64,12 +64,18 @@ class Kunde extends Page
         $allOrders = $this->getViewData();
         $this->generatePageHeader("Kunde Übersicht");
 
-               echo <<<EOT
+               echo <<<HTML
              <main>
                 <section class='container'>
-                    <h2>Kunde Übersicht</h2>
+                    <h1>Kunde Übersicht</h1>
+                    <ul>
+                        <li><a href="Bestellung.php">Bestellung</a></li>
+                        <li><a href="Baecker.php">Bäcker</a></li>
+                        <li><a href="Kunde.php">Kunde</a></li>
+                        <li><a href="Fahrer.php">Fahrer</a></li>
+                    </ul>
                     <form action="Kunde.php" method="post">
-          EOT;
+          HTML;
         if (empty($allOrders)) {
             echo "<p>Keine Bestellungen gefunden.</p>";
         } else {
@@ -79,11 +85,11 @@ class Kunde extends Page
                 $artikel = $orderData['articles'];
                 $gesamtpreis = 0;
 
-                echo <<<EOT
+                echo <<<HTML
                     <h2>Bestellung Nr. $orderingId</h2>
                 <p><strong>Lieferadresse:</strong> $adresse</p>
                 <ul>
-            EOT;
+            HTML;
 
                 foreach ($artikel as $index => $pizza) {
                     $name = htmlspecialchars($pizza['name']);
@@ -108,27 +114,27 @@ class Kunde extends Page
                         default => 'black'
                     };
 
-                        echo <<<EOT
+                        echo <<<HTML
                         <li>$name - Status: <span style='color: $farbe'>$status</span>
                             <input type='hidden' name='bestellungen[$orderingId][$index][name]' value='$name'>
                             <input type='hidden' name='bestellungen[$orderingId][$index][status]' value='$status'>
                         </li>
-EOT;
+HTML;
                 }
 
                 $gesamtpreisFormatted = number_format($gesamtpreis, 2, ',', '.') . " €";
-                echo <<<EOT
+                echo <<<HTML
                 </ul><p><strong>Gesamtpreis:</strong> $gesamtpreisFormatted</p><hr>
                 <input type='hidden' name='adresse[$orderingId]' value='$adresse'>
-EOT;   
+HTML;   
             }
         }
-            echo <<<EOT
+            echo <<<HTML
                <input type="submit" value="Status aktualisieren">
              </form>
             </section>
            </main>
-EOT;
+HTML;
 
         $this->generatePageFooter();
     }

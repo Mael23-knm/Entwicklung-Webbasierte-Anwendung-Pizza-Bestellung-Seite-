@@ -55,37 +55,43 @@ class Bestellung extends Page
         echo "<p style='color: red;'>Fehlende Auswahl oder Adresse. Bitte erneut versuchen.</p>";
         }
 
-        echo <<<EOT
+        echo <<<HTML
         <header>
             <h1>Bestellung</h1>
+            <ul>
+                <li><a href="Bestellung.php">Bestellung</a></li>
+                <li><a href="Baecker.php">Bäcker</a></li>
+                <li><a href="Kunde.php">Kunde</a></li>
+                <li><a href="Fahrer.php">Fahrer</a></li>
+            </ul>
         </header>
         <main>
             <section id="pizzaMenu">
                 <h2>Speisekarte</h2>
-        EOT;
+        HTML;
 
         foreach ($Article as $pizza) {
             $name = htmlspecialchars($pizza["name"]);
             $price = number_format((float)$pizza["price"], 2, ',', '') . ' €';
             $pic = htmlspecialchars($pizza["picture"]);
 
-            echo <<<EOT
+            echo <<<HTML
             <article>
                 <h3>{$name}</h3>
-                <img src="../../Bilder/{$pic}" width="250" height="250" alt="" title="{$name}">
+                <img class="responsive-image" src="../../Bilder/{$pic}" width="250" height="250" alt="" title="{$name}">
                 <p>{$price}</p>
             </article>
-            EOT;
+            HTML;
         }
 
-        echo <<<EOT
+        echo <<<HTML
         </section>
 
         <section id="Warenkorb">
             <h2>Warenkorb</h2>
             <form action="Bestellung.php" method="post" accept-charset="UTF-8">
                 <select name="selectedPizzas[]" size="5" multiple>
-        EOT;
+        HTML;
 
         foreach ($Article as $pizza) {
             $articleId = htmlspecialchars($pizza["article_id"]);
@@ -94,7 +100,7 @@ class Bestellung extends Page
         }
 
         //to do: change hardcoded price
-        echo <<<EOT
+        echo <<<HTML
                 </select>
                 <p>45,5€</p>
 
@@ -105,7 +111,7 @@ class Bestellung extends Page
             </form>
         </section>
     </main>
-    EOT;
+    HTML;
 
         $this->generatePageFooter();
     }

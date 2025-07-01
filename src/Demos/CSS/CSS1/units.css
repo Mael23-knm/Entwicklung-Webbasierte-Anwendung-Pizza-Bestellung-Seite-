@@ -1,0 +1,44 @@
+/* Root-Fontgröße: 16px = 1rem */
+html {
+  font-size: 16px;
+}
+
+.box {
+  margin-bottom: 20px;
+  padding: 10px;
+  background-color: #e0e0e0;
+}
+
+/* Feste Größe */
+.px {
+  font-size: 24px; /* fix: 24px */
+}
+
+/* em – relativ zur Schriftgröße des Elternelements */
+.em-parent {
+  font-size: 20px; /* Basis: 20px */
+}
+
+.em-child {
+  font-size: 1.5em; /* 1.5 * 20px = 30px */
+}
+
+/* rem – relativ zur html-Größe (16px) */
+.rem {
+  font-size: 1.5rem; /* 1.5 * 16px = 24px */
+}
+
+/* Prozent – relativ zur Elterneinheit (hier body 16px) */
+.percent {
+  font-size: 150%; /* 150% von 16px = 24px */
+}
+
+/* Viewport Width */
+.vw {
+  font-size: 5vw; /* 5% der Fensterbreite */
+}
+
+/* Viewport Height */
+.vh {
+  font-size: 5vh; /* 5% der Fensterhöhe */
+}

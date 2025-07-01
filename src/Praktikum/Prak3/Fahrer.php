@@ -61,18 +61,24 @@ class Fahrer extends Page
         $bestellungen = $this->getViewData();
         $this->generatePageHeader('Fahrer Übersicht');
         
-        echo <<<EOT
+        echo <<<HTML
         <header class="container">
         <section class="container">
-            <h2>Fahrer Übersicht</h2>
-EOT;
+            <h1>Fahrer Übersicht</h1>
+            <ul>
+                <li><a href="Bestellung.php">Bestellung</a></li>
+                <li><a href="Baecker.php">Bäcker</a></li>
+                <li><a href="Kunde.php">Kunde</a></li>
+                <li><a href="Fahrer.php">Fahrer</a></li>
+            </ul>
+HTML;
         if (empty($bestellungen)) {
             echo "<p>Keine Lieferungen stehen an.</p>";
         } else {
-            echo <<<EOT
+            echo <<<HTML
             <form action="Fahrer.php" method="post">
                 <table>
-EOT;
+HTML;
             $statusOptionen = ['fertig', 'unterwegs', 'geliefert'];
             
             foreach ($bestellungen as $index => $bestellung) {
@@ -112,17 +118,17 @@ EOT;
                 echo "</tr>";
             }
 
-            echo <<<EOT
+            echo <<<HTML
                 </table>
                 <input type="submit" value="Status aktualisieren">
             </form>
-EOT;
+HTML;
         }
         
-        echo <<<EOT
+        echo <<<HTML
         </section>
         </header>
-EOT;
+HTML;
 
         $this->generatePageFooter();
     }
