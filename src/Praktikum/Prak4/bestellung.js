@@ -1,6 +1,46 @@
 "use strict";
 
-window.addEventListener("load", init);
+window.addEventListener("load", ()=>{
+    init();
+    polling();
+});
+
+var request  = new XMLHttpRequest();
+
+
+function polling(){
+    window.setInterval(requestData,2000);
+}
+
+function requestData(){
+    request.open("GET", "KundenStatus.php");// URL für HTTP-GET
+    request.onreadystatechange = processData; // callback zuordnen 
+    request.send(null); //  request abschicken 
+}
+function processData(){
+    if(request.readyState === 4){
+        if(request.status === 200) {
+             if(request.responseText != null)
+                 process(request.responseText);
+             else console.error("Dokument ist leer");
+        }
+         else console.error("Uebertragung fehlgeschlagen");
+    }else;
+}
+function process(data) {
+    // Beispiel: Einfach in die Konsole schreiben
+    console.log("Serverantwort:", data);
+
+    // Du kannst die Antwort auch als JSON parsen und anzeigen:
+    try {
+        const statusData = JSON.parse(data);
+        // Hier z. B. DOM aktualisieren:
+        // document.getElementById("statusfeld").textContent = statusData.status;
+    } catch (e) {
+        console.error("Ungültiges JSON:", data);
+    }
+}
+
 
 function init() {
     const warenkorb = document.querySelector("select[name='selectedPizzas[]']");

@@ -107,10 +107,10 @@ class Bestellung extends Page
                 <input type="reset" value="Alle Löschen">
             </form>
         </section>
-    </main>
-    <script src= "bestellung.js"></script>
+        </main>
+        <script src="bestellung.js"></script>
     
-    HTML;
+        HTML;
 
         $this->generatePageFooter();
     }
