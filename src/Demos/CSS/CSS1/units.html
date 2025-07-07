@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="units.css">
+    <title>CSS Einheiten Demo</title>
+</head>
+<body>
+    <p><b>Root: 16px</b></p>
+
+    <!-- Feste Größe -->
+    <div class="box px">PX (24px)</div>
+
+    <!-- em ist relativ zur Schriftgröße der Eltern -->
+    <div class="box em-parent">
+        EM Eltern (20px)
+        <div class="em-child">EM Kind (1.5em → 1.5 * 20px = 30px)</div>
+    </div>
+
+    <!-- rem ist relativ zur Root-Schriftgröße (html = 16px) -->
+    <div class="box rem">REM (1.5rem → 1.5 * 16px = 24px)</div>
+
+    <!-- Prozentuale Schriftgröße -->
+    <div class="box percent">Prozent (150% → 150% von 16px = 24px)</div>
+
+    <!-- Viewport Width -->
+    <div class="box vw">Viewport Width (5vw → 5% der Fensterbreite)</div>
+
+    <!-- Viewport Height -->
+    <div class="box vh">Viewport Height (5vh → 5% der Fensterhöhe)</div>
+</body>
+</html>

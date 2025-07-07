@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <link rel="stylesheet" href="responsive-image.css">
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>CSS Teil 2: Responsive Image</title>
+    </head>
+    <body>
+        <h1>CSS Teil 2: Responsive Image</h1>
+        <hr>
+        <picture>
+            <source srcset="images/cat-mobile.png" media="(max-width: 400px)">
+            <source srcset="images/cat-tablet.png" media="(max-width: 799px)">
+            <img class="responsive-image" src="images/cat-default.png" alt="Katze">
+          </picture>
+    </body>
+</html>
