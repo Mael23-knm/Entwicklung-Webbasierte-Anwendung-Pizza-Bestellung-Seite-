@@ -108,6 +108,8 @@ class Bestellung extends Page
             </form>
         </section>
     </main>
+    <script src= "bestellung.js"></script>
+    
     HTML;
 
         $this->generatePageFooter();
