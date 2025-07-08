@@ -1,62 +1,178 @@
+/* Allgemeines Layout */
 body {
-    background-color: #EC9F05;
     margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f0f0f0 url('Download.jpeg') no-repeat center center fixed;
+    background-size: cover;
+    color: #333;
+}
+
+h1, h2, h3 {
+    text-align: center;
+    font-family: 'Georgia', serif;
+    text-transform: uppercase;
+}
+
+header, main, section {
+    margin: 1em auto;
+    max-width: 1100px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 12px;
+    padding: 1.5em;
+    box-shadow: 0 0 12px rgba(0,0,0,0.3);
+}
+
+/* Navigationsleiste */
+header ul {
+    list-style: none;
+    display: flex;
+    justify-content: center;
     padding: 0;
+    margin-top: 1em;
 }
 
-h1 {
-    font-weight: bold;
-    color: black;
-    text-align: center;
+header ul li {
+    margin: 0 1em;
 }
 
-h2 {
-    font-weight: normal;
-    color: black;
-    text-align: center;
-}
-
-h3 {
-    font-weight: normal;
-    color: black;
-    text-align: left;
-    margin: 10px;
-}
-
-ul {
-  list-style-type: none;
-  margin: 0;
-  padding: 0;
-  text-align: center;
-}
-
-li {
-  display: inline;
-  margin: auto;
-}
-
-li a {
+header ul li a {
     text-decoration: none;
-    color: black;
-    padding: 10px;
-    transition: background-color 0.3s ease, color 0.3s ease;
+    color: white;
+    background: #444;
+    padding: 0.4em 0.8em;
+    border-radius: 6px;
+    transition: 0.2s;
 }
 
-li a:hover {
+header ul li a:hover {
+    background: #222;
+}
+
+/* Hinweis */
+header p {
+    text-align: center;
+    color: red;
+    font-weight: bold;
+}
+
+/* Speisekarte */
+#pizzaMenu {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    margin-top: 2em;
+}
+
+#pizzaMenu article {
+    text-align: center;
+    margin: 1em;
+}
+
+#pizzaMenu img {
+    border-radius: 10px;
+    box-shadow: 0 0 8px rgba(0,0,0,0.3);
+    transition: transform 0.3s ease-in-out;
+    cursor: pointer;
+}
+
+#pizzaMenu img:hover {
+    transform: scale(1.05);
+}
+
+/* Warenkorb */
+#Warenkorb {
+    text-align: center;
+    margin-top: 2em;
+}
+
+#Warenkorb form {
+    display: inline-block;
+    text-align: left;
+}
+
+#Warenkorb select {
+    width: 100%;
+    min-height: 120px;
+    padding: 0.5em;
+    margin-bottom: 1em;
+    font-size: 1em;
+}
+
+#Warenkorb input[type="text"] {
+    width: 100%;
+    padding: 0.5em;
+    margin-bottom: 0.8em;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+#Warenkorb input[type="submit"],
+#Warenkorb input[type="reset"],
+#Warenkorb input[type="button"] {
+    margin-right: 0.5em;
+    padding: 0.5em 1em;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 1em;
+    transition: 0.2s;
+}
+
+#Warenkorb input[type="submit"] {
+    background-color: #4CAF50;
     color: white;
 }
 
-/*TODO: The problem with the images in Bestellung.php is probably because they have their width and height defined inline*/
-.responsive-image {
-    width: 100%;
-    height: auto;
-    max-width: 350px;
-    margin: 10px;
+#Warenkorb input[type="reset"],
+#Warenkorb input[type="button"] {
+    background-color: #444;
+    color: white;
 }
 
-@media (max-width: 750px) {
-    .responsive-image {
-        display: block;
-        margin: 0 auto;
-    }
+#Warenkorb input[type="submit"]:hover {
+    background-color: #45a049;
+}
+
+#Warenkorb input[type="reset"]:hover,
+#Warenkorb input[type="button"]:hover {
+    background-color: #222;
+}
+
+/* Tabellen (Bäcker, Fahrer) */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1em;
+}
+
+th, td {
+    border: 1px solid #aaa;
+    padding: 0.5em;
+    text-align: center;
+}
+
+th {
+    background-color: #ddd;
+}
+
+input[type="radio"] {
+    transform: scale(1.2);
+    margin: 0.2em;
+}
+
+/* Farben für Statusanzeige beim Kunden */
+span[style*='color:'] {
+    font-weight: bold;
+}
+
+/* Container */
+.container {
+    padding: 1em;
+}
+
+/* Gesamtpreis */
+#totalPrice {
+    font-weight: bold;
+    font-size: 1.2em;
 }
